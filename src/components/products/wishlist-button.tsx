@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toggleWishlistAction } from "@/server/actions/wishlist";
 
@@ -22,10 +22,11 @@ export function WishlistButton({
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const pathname = usePathname();
 
   function onClick() {
     if (!signedIn) {
-      router.push(`/sign-in?next=${encodeURIComponent(`/shop`)}`);
+      router.push(`/sign-in?next=${encodeURIComponent(pathname)}`);
       return;
     }
     const next = !saved;
@@ -37,6 +38,7 @@ export function WishlistButton({
       try {
         const result = await toggleWishlistAction(productId);
         setSaved(result.added);
+        router.refresh();
       } catch {
         setSaved(!next);
         setMessage("Could not save");

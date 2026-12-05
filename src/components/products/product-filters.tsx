@@ -40,11 +40,14 @@ export function ProductFilters({
             All pieces
           </Link>
           {CATEGORIES.map((item) => {
-            const href = `/shop?${new URLSearchParams({
-              ...(item.value !== category ? { category: item.value } : {}),
-              ...(query ? { q: query } : {}),
-              ...(sort ? { sort } : {}),
-            }).toString()}`;
+            const params = new URLSearchParams();
+            if (item.value !== category) params.set("category", item.value);
+            if (query) params.set("q", query);
+            if (sort && sort !== "featured") params.set("sort", sort);
+            if (min) params.set("min", min);
+            if (max) params.set("max", max);
+            const search = params.toString();
+            const href = search ? `/shop?${search}` : "/shop";
             return (
               <Link
                 key={item.value}

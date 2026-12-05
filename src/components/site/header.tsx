@@ -8,6 +8,7 @@ import { SearchDialog } from "@/components/site/search-dialog";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { UserMenu } from "@/components/site/user-menu";
 import { MobileNav } from "@/components/site/mobile-nav";
+import { PrimaryNav } from "@/components/site/primary-nav";
 
 const nav = [
   { href: "/shop", label: "Shop" },
@@ -40,17 +41,7 @@ export async function SiteHeader() {
           <MobileNav signedIn={Boolean(user)} />
         </div>
 
-        <nav aria-label="Primary" className="hidden lg:flex lg:items-center lg:gap-7">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-2xs font-medium uppercase tracking-label text-muted transition-colors hover:text-ink"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <PrimaryNav items={nav} />
 
         <div className="justify-self-center">
           <Wordmark />

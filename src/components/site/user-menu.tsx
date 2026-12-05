@@ -57,10 +57,13 @@ export function UserMenu({
         </span>
         <span className="hidden text-[0.8rem] font-medium sm:block">{name.split(" ")[0]}</span>
         {unread > 0 ? (
-          <span
-            className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-gold"
-            aria-label={`${unread} unread notifications`}
-          />
+          <>
+            <span
+              className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-gold"
+              aria-hidden="true"
+            />
+            <span className="sr-only">{unread} unread notifications</span>
+          </>
         ) : null}
       </button>
 

@@ -28,10 +28,13 @@ export function SearchDialog() {
   }, []);
 
   useEffect(() => {
-    if (open) {
-      const timeout = setTimeout(() => inputRef.current?.focus(), 30);
-      return () => clearTimeout(timeout);
-    }
+    if (!open) return;
+    const timeout = setTimeout(() => inputRef.current?.focus(), 30);
+    document.body.style.overflow = "hidden";
+    return () => {
+      clearTimeout(timeout);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   function submit(event: React.FormEvent) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Check, ShoppingBag } from "lucide-react";
 import { addToCartAction } from "@/server/actions/cart";
@@ -97,13 +98,12 @@ export function AddToCart({
             {feedback.ok ? <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" /> : null}
             {feedback.message}
             {feedback.ok ? (
-              <button
-                type="button"
-                onClick={() => router.push("/cart")}
+              <Link
+                href="/cart"
                 className="ml-1 underline decoration-line underline-offset-4 hover:text-ink"
               >
                 View bag
-              </button>
+              </Link>
             ) : null}
           </p>
         ) : null}
