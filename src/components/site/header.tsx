@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { readCart, cartCount } from "@/lib/cart";
 import { prisma } from "@/lib/prisma";
@@ -11,10 +11,11 @@ import { MobileNav } from "@/components/site/mobile-nav";
 import { PrimaryNav } from "@/components/site/primary-nav";
 
 const nav = [
-  { href: "/shop", label: "Shop" },
-  { href: "/atelier", label: "Atelier" },
-  { href: "/bespoke", label: "Bespoke" },
-  { href: "/journal", label: "Journal" },
+  { href: "/shop", label: "Collections" },
+  { href: "/services", label: "Services" },
+  { href: "/atelier", label: "About us" },
+  { href: "/gemstone-guide", label: "Gemstone guide" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export async function SiteHeader() {
@@ -27,12 +28,23 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70">
       <div className="bg-ink text-paper">
-        <div className="container-page flex h-8 items-center justify-center gap-3 text-[0.65rem] uppercase tracking-label">
-          <span>Complimentary insured delivery</span>
-          <span aria-hidden="true" className="text-gold">·</span>
-          <span className="hidden sm:inline">Lifetime care &amp; resizing</span>
-          <span aria-hidden="true" className="hidden text-gold sm:inline">·</span>
-          <span className="hidden md:inline">Made by hand in London</span>
+        <div className="container-page flex h-8 items-center justify-between gap-3 text-[0.62rem] uppercase tracking-label">
+          <p className="hidden truncate sm:block">
+            Complimentary insured delivery
+            <span aria-hidden="true" className="px-2 text-gold">·</span>
+            Lifetime care &amp; resizing
+            <span aria-hidden="true" className="hidden px-2 text-gold md:inline">·</span>
+            <span className="hidden md:inline">Made in Lilongwe, Malawi</span>
+          </p>
+          <p className="truncate sm:hidden">Made in Lilongwe, Malawi</p>
+          <Link
+            href="/ai-stylist"
+            className="inline-flex shrink-0 items-center gap-1.5 text-gold transition-colors hover:text-paper"
+          >
+            <Sparkles className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+            AI jewellery stylist
+            <ArrowRight className="h-2.5 w-2.5" strokeWidth={2} aria-hidden="true" />
+          </Link>
         </div>
       </div>
 

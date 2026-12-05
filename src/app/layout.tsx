@@ -5,6 +5,8 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { SITE, organizationJsonLd } from "@/lib/seo";
+import { WhatsAppButton } from "@/components/site/whatsapp-button";
+import { BUSINESS } from "@/lib/site";
 import { absoluteUrl } from "@/lib/utils";
 
 const sans = Inter({
@@ -28,15 +30,16 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
-  authors: [{ name: "Benaiah Atelier" }],
-  creator: "Benaiah Atelier",
+  authors: [{ name: BUSINESS.name }],
+  creator: BUSINESS.name,
   keywords: [
-    "fine jewellery",
+    "jewellery Malawi",
+    "fine jewellery Lilongwe",
     "gold rings",
     "pearl necklace",
-    "bespoke jewellery London",
-    "ethical gold",
-    "heirloom jewellery",
+    "bespoke jewellery Malawi",
+    "gemstone cutting",
+    "jewellery training",
   ],
   openGraph: {
     type: "website",
@@ -49,7 +52,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: SITE.twitter,
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
     images: [absoluteUrl("/images/hero.jpg")],
@@ -78,6 +80,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${sans.variable} ${display.variable} ${theme === "dark" ? "dark" : ""}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Without JavaScript the reveal observer never runs, so show it all. */}
+        <noscript>
+          <style>{`.reveal{opacity:1;transform:none}`}</style>
+        </noscript>
       </head>
       <body className="flex min-h-dvh flex-col">
         <a
@@ -91,6 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <SiteFooter />
+        <WhatsAppButton />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}

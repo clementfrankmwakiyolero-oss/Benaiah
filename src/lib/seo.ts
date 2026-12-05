@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/utils";
+import { BUSINESS, SOCIAL_LINKS } from "@/lib/site";
 
 export const SITE = {
-  name: "Benaiah",
-  tagline: "Fine jewellery, quietly made",
-  description:
-    "Benaiah is a small atelier making fine gold jewellery by hand in London — signet rings, pearls, diamond bands and bespoke commissions, made to last generations.",
-  locale: "en_GB",
-  twitter: "@benaiah",
+  name: BUSINESS.name,
+  tagline: "Fine jewellery, designed and made in Malawi",
+  description: BUSINESS.description,
+  locale: "en_MW",
 };
 
 export function buildMetadata(input: {
@@ -38,7 +37,6 @@ export function buildMetadata(input: {
     },
     twitter: {
       card: "summary_large_image",
-      site: SITE.twitter,
       title: input.title,
       description,
       images: [image],
@@ -51,19 +49,26 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
-    name: SITE.name,
-    description: SITE.description,
+    name: BUSINESS.name,
+    description: BUSINESS.description,
     url: absoluteUrl("/"),
     image: absoluteUrl("/images/hero.jpg"),
+    logo: absoluteUrl("/logo.svg"),
     priceRange: "$$$",
+    ...(BUSINESS.email ? { email: BUSINESS.email } : {}),
+    ...(BUSINESS.phone ? { telephone: BUSINESS.phone.href } : {}),
+    founder: BUSINESS.founders.map((founder) => ({
+      "@type": "Person",
+      name: founder.name,
+      jobTitle: founder.role,
+    })),
     address: {
       "@type": "PostalAddress",
-      streetAddress: "14 Linen Lane",
-      addressLocality: "London",
-      postalCode: "EC2A 4RH",
-      addressCountry: "GB",
+      streetAddress: BUSINESS.address.line1,
+      addressLocality: BUSINESS.address.city,
+      addressCountry: BUSINESS.address.countryCode,
     },
-    sameAs: ["https://www.instagram.com/", "https://www.pinterest.com/"],
+    ...(SOCIAL_LINKS.length > 0 ? { sameAs: SOCIAL_LINKS.map((link) => link.href) } : {}),
   };
 }
 

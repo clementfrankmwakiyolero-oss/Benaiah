@@ -1,5 +1,6 @@
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { BUSINESS } from "@/lib/site";
 
 type EmailPayload = { to: string; subject: string; html: string; text: string };
 
@@ -41,7 +42,7 @@ export function emailShell(title: string, body: string, cta?: { label: string; u
         ? `<p style="margin:28px 0 0"><a href="${cta.url}" style="display:inline-block;background:#1b1a18;color:#fffdf9;text-decoration:none;padding:12px 20px;border-radius:6px;font-size:14px">${cta.label}</a></p>`
         : ""
     }
-    <p style="margin:28px 0 0;font-size:12px;color:#8c857a">Benaiah Atelier · 14 Linen Lane, London</p>
+    <p style="margin:28px 0 0;font-size:12px;color:#8c857a">${BUSINESS.name} · ${BUSINESS.address.full}</p>
   </div></body></html>`;
 }
 

@@ -1,49 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Gem, GraduationCap, Hammer, PenTool } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/surface";
 import { buildMetadata } from "@/lib/seo";
+import { BUSINESS, WHATSAPP_URL } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
-  title: "The atelier",
+  title: "About us",
   description:
-    "Benaiah is a three-person jewellery atelier in Clerkenwell, London. We work in recycled 18k gold with traceable stones, making pieces slowly and repairing them for life.",
+    "Benaiah Jewelry Architects is a professional jewellery company in Lilongwe, Malawi, founded by Alexander Disman and James Mwambananji. We design, create, consult and teach.",
   path: "/atelier",
 });
 
-const values = [
+const pillars = [
   {
-    title: "Made in one room",
-    copy: "Every piece is made on the same three benches in Clerkenwell. Nothing is outsourced, and nothing leaves the building unfinished.",
+    icon: PenTool,
+    title: "Design",
+    copy: "Every piece begins with a drawing and a conversation. We design around the person, the occasion and the stone — never around a trend cycle.",
   },
   {
-    title: "Metal with a past",
-    copy: "Our 18k gold is refined from existing jewellery and bench sweeps. Inherited gold is welcome and is re-alloyed in-house.",
+    icon: Hammer,
+    title: "Creation",
+    copy: "Rings, necklaces, earrings, bracelets and pendants are made by hand at our bench. The same hands that draw the piece finish and set it.",
   },
   {
-    title: "Repair before replace",
-    copy: "We keep a record of every piece we make — photographs, dimensions, alloy — so it can be mended, resized or reimagined years later.",
+    icon: Gem,
+    title: "Consultancy",
+    copy: "Geology and gemstone cutting under one roof. We advise on origin, cut, clarity and value before a stone is chosen or a commission is quoted.",
   },
   {
-    title: "Quiet by design",
-    copy: "No seasonal drops, no manufactured scarcity. A small collection, remade when it runs out, priced honestly.",
+    icon: GraduationCap,
+    title: "Training & literacy",
+    copy: "Practical jewellery training and gemstone literacy programmes for people entering the trade — and for collectors who want to buy with confidence.",
   },
-];
-
-const timeline = [
-  { year: "2011", title: "A single bench", copy: "Mara Ellison begins making signet rings for friends in a shared Clerkenwell workshop." },
-  { year: "2015", title: "The collection", copy: "The first full collection of twelve pieces is shown in a borrowed gallery on Bleeding Heart Yard." },
-  { year: "2019", title: "Recycled gold only", copy: "The atelier moves entirely to refined recycled 18k gold, with chain-of-custody for every batch." },
-  { year: "2023", title: "Lifetime care", copy: "Free lifetime polishing and one resize become standard on every piece — including older commissions." },
-  { year: "2026", title: "Still one room", copy: "Three jewellers, roughly 200 pieces a year, and a waiting list for bespoke work measured in weeks." },
-];
-
-const team = [
-  { name: "Mara Ellison", role: "Founder & designer", bio: "Trained at Central Saint Martins and on a bench in Hatton Garden. Draws everything before it is modelled." },
-  { name: "Thomas Reyes", role: "Head jeweller", bio: "Twenty-two years setting stones. Keeps the 1950s dies running and refuses to use a CNC for bezels." },
-  { name: "Ines Okafor", role: "Atelier manager", bio: "Looks after commissions, sizing and the diary. The person who replies to your e-mail, usually the same day." },
 ];
 
 export default function AtelierPage() {
@@ -52,14 +43,20 @@ export default function AtelierPage() {
       <section className="border-b border-line">
         <div className="container-page grid items-center gap-10 py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
           <div>
-            <p className="eyebrow">Our story</p>
+            <p className="eyebrow">About us</p>
             <h1 className="mt-4 text-[2.4rem] leading-[1.06] sm:text-[3.1rem]">
-              A small atelier that would rather make fewer, better things.
+              Two founders, one bench, and a belief that jewellery should be understood as well as
+              worn.
             </h1>
             <p className="mt-6 max-w-xl text-[0.97rem] leading-[1.8] text-muted">
-              Benaiah began in 2011 with one bench, a set of inherited gravers and a stubborn idea:
-              that jewellery should be made slowly enough to be repaired. Fifteen years later the
-              room is bigger by two jewellers and the idea has not changed.
+              Benaiah Jewelry Architects is a professional jewellery company based at{" "}
+              {BUSINESS.address.full}. We design, create and consult on jewellery, and we run
+              training and literacy programmes that help more people take part in the trade.
+            </p>
+            <p className="mt-4 max-w-xl text-[0.97rem] leading-[1.8] text-muted">
+              The company was founded by Alexander Disman, a jewellery designer, maker and gemstone
+              cutter, and James Mwambananji, a geologist and mining entrepreneur. One brings the
+              bench; the other brings the ground the stones come from.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/shop" className={buttonClass("primary", "md")}>
@@ -73,7 +70,7 @@ export default function AtelierPage() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line">
             <Image
               src="/images/atelier.jpg"
-              alt="Jeweller's hands at a workbench holding a gold ring in tweezers"
+              alt="A jeweller's hands at a workbench holding a gold ring in tweezers"
               fill
               priority
               sizes="(min-width: 1024px) 45vw, 100vw"
@@ -84,61 +81,112 @@ export default function AtelierPage() {
       </section>
 
       <section className="container-page py-16 lg:py-20">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
-            <p className="eyebrow">How we work</p>
-            <h2 className="mt-4 text-[1.9rem] leading-[1.15] sm:text-[2.3rem]">
-              Four rules we do not bend
-            </h2>
-            <p className="mt-4 text-[0.95rem] leading-[1.8] text-muted">
-              They are not a manifesto. They are simply the decisions that keep the work honest,
-              written down so we can be held to them.
-            </p>
-          </div>
-          <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
-            {values.map((value, index) => (
-              <div key={value.title} className="border-t border-line pt-5">
-                <p className="text-2xs uppercase tracking-label text-gold">0{index + 1}</p>
-                <h3 className="mt-2 text-lg">{value.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{value.copy}</p>
+        <SectionHeading
+          eyebrow="The founders"
+          title="A designer and a geologist"
+          description="Benaiah is small on purpose: the people who answer your questions are the people who make the piece."
+        />
+        <div className="mt-9 grid gap-5 lg:grid-cols-2">
+          {BUSINESS.founders.map((founder, index) => (
+            <article
+              key={founder.name}
+              className="rounded-xl border border-line bg-surface p-6 shadow-card lg:p-8"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gold-soft font-display text-base text-gold">
+                  {founder.name
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")}
+                </div>
+                <span className="text-2xs uppercase tracking-label text-muted">0{index + 1}</span>
               </div>
-            ))}
-          </div>
+              <h3 className="mt-5 text-xl">{founder.name}</h3>
+              <p className="mt-1 text-2xs uppercase tracking-label text-gold">{founder.role}</p>
+              <p className="mt-4 text-sm leading-relaxed text-muted">{founder.bio}</p>
+            </article>
+          ))}
         </div>
       </section>
 
       <section className="border-y border-line bg-surface">
         <div className="container-page py-16 lg:py-20">
-          <SectionHeading eyebrow="A short history" title="Fifteen years, five milestones" />
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-            {timeline.map((entry) => (
-              <li key={entry.year} className="relative border-t border-line pt-5">
-                <span className="absolute -top-[3px] left-0 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-                <p className="font-display text-xl text-ink">{entry.year}</p>
-                <p className="mt-1 text-sm font-medium text-ink">{entry.title}</p>
-                <p className="mt-2 text-xs leading-relaxed text-muted">{entry.copy}</p>
-              </li>
+          <SectionHeading
+            eyebrow="What we do"
+            title="Design, creation, consultancy and teaching"
+            description="Four parts of one practice. Each informs the others, which is why a commission or a repair is never treated as a separate business."
+          />
+          <div className="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {pillars.map((pillar, index) => (
+              <div key={pillar.title} className="border-t border-line pt-5">
+                <div className="flex items-center justify-between">
+                  <pillar.icon className="h-5 w-5 text-gold" strokeWidth={1.5} aria-hidden="true" />
+                  <p className="text-2xs uppercase tracking-label text-muted">0{index + 1}</p>
+                </div>
+                <h3 className="mt-4 text-lg">{pillar.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{pillar.copy}</p>
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 
       <section className="container-page py-16 lg:py-20">
-        <SectionHeading eyebrow="The people" title="Three jewellers, no departments" />
-        <div className="mt-9 grid gap-5 sm:grid-cols-3">
-          {team.map((person) => (
-            <div key={person.name} className="rounded-lg border border-line bg-surface p-6 shadow-card">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gold-soft font-display text-sm text-gold">
-                {person.name
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")}
-              </div>
-              <h3 className="mt-4 text-base font-medium">{person.name}</h3>
-              <p className="text-2xs uppercase tracking-label text-muted">{person.role}</p>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{person.bio}</p>
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div>
+            <p className="eyebrow">Why we teach</p>
+            <h2 className="mt-4 text-[1.9rem] leading-[1.15] sm:text-[2.3rem]">
+              Jewellery literacy is part of the service.
+            </h2>
+            <p className="mt-4 text-[0.95rem] leading-[1.8] text-muted">
+              Buying a piece of jewellery should not require trusting a stranger completely. Our
+              training and literacy programmes explain how metal is alloyed, how a stone is cut and
+              set, and what a fair price looks like. Some students go on to work in the trade; others
+              simply become more confident clients.
+            </p>
+            <p className="mt-4 text-[0.95rem] leading-[1.8] text-muted">
+              Sessions run at the atelier in small groups, using the same tools and standards as
+              client work. If you are interested in the next intake, write to us or send a WhatsApp
+              message.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <Link href="/services#training" className={buttonClass("primary", "md")}>
+                Training programme
+              </Link>
+              {WHATSAPP_URL ? (
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("secondary", "md")}
+                >
+                  WhatsApp the atelier
+                </a>
+              ) : null}
             </div>
-          ))}
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-7 lg:p-9">
+            <p className="eyebrow">The business</p>
+            <dl className="mt-5 space-y-4 text-sm">
+              <div>
+                <dt className="text-2xs uppercase tracking-label text-muted">Registered name</dt>
+                <dd className="mt-1 text-ink">{BUSINESS.legalName}</dd>
+              </div>
+              <div>
+                <dt className="text-2xs uppercase tracking-label text-muted">Registration</dt>
+                <dd className="mt-1 text-ink">{BUSINESS.registration}</dd>
+              </div>
+              <div>
+                <dt className="text-2xs uppercase tracking-label text-muted">Atelier</dt>
+                <dd className="mt-1 text-ink">{BUSINESS.address.full}</dd>
+              </div>
+              <div>
+                <dt className="text-2xs uppercase tracking-label text-muted">Hours</dt>
+                <dd className="mt-1 text-ink">{BUSINESS.hours[0]}</dd>
+                <dd className="text-muted">{BUSINESS.hours[1]}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </section>
 
@@ -146,10 +194,10 @@ export default function AtelierPage() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-line bg-ink px-7 py-9 text-paper sm:flex-row sm:items-center lg:px-10">
           <div>
             <p className="text-2xs uppercase tracking-label text-gold">Open by appointment</p>
-            <h2 className="mt-3 text-2xl text-paper">14 Linen Lane, Clerkenwell</h2>
+            <h2 className="mt-3 text-2xl text-paper">{BUSINESS.address.line1}</h2>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/70">
-              Weekdays, ten until six. Bring a piece you would like us to look at, or just come and
-              see how the work is made.
+              {BUSINESS.address.city}, {BUSINESS.address.country}. Bring a piece you would like us to
+              look at, or just come and see how the work is made.
             </p>
           </div>
           <Link href="/contact" className={buttonClass("gold", "md")}>

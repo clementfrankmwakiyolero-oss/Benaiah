@@ -17,13 +17,13 @@ export const faqs: FaqItem[] = [
     group: "Buying",
     question: "Can I see a piece before buying?",
     answer:
-      "The atelier in Clerkenwell holds samples of most collections and is open by appointment on weekdays. We can also send high-resolution video of any specific piece, including under magnification, before you decide.",
+      "The atelier at Gateway Mall in Lilongwe holds samples of most collections and is open by appointment six days a week. We can also send high-resolution video of any specific piece, including under magnification, before you decide.",
   },
   {
     group: "Orders",
     question: "How long does delivery take?",
     answer:
-      "In-stock pieces leave the atelier within two working days and arrive in 1–2 days in the UK, 3–5 days in Europe and 5–7 days elsewhere. Made-to-order pieces take four to six weeks. All deliveries are fully insured and require a signature.",
+      "In-stock pieces leave the atelier within two working days and arrive in 1–2 days within Malawi, 3–7 days across Africa and 5–10 days elsewhere. Made-to-order pieces take four to six weeks. All deliveries are fully insured and require a signature.",
   },
   {
     group: "Orders",

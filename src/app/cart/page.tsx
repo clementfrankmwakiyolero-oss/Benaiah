@@ -174,8 +174,8 @@ export default async function CartPage() {
             </ul>
           </div>
           <p className="mt-3 px-1 text-2xs leading-relaxed text-muted">
-            No payment is taken on this site — the atelier confirms availability and sends a secure
-            payment link within one working day.
+            Pay securely by card at checkout. Card details are entered on Stripe&apos;s hosted page
+            and never touch this site.
           </p>
         </aside>
       </div>

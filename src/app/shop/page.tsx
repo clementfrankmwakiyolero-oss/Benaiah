@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SearchX } from "lucide-react";
-import { listPublishedProducts } from "@/server/products";
+import { getGemstoneFacets, listPublishedProducts } from "@/server/products";
 import { getCurrentUser } from "@/lib/auth";
 import { listWishlistIds } from "@/server/wishlist";
 import { ProductGrid } from "@/components/products/product-card";
 import { ProductFilters } from "@/components/products/product-filters";
+import { StoneEmptyState } from "@/components/products/stone-empty-state";
 import { EmptyState, Skeleton } from "@/components/ui/surface";
 import { Pagination } from "@/components/ui/pagination";
 import { buttonClass } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return buildMetadata({
     title: label ? `${label} — the collection` : "The collection",
     description: label
-      ? `Shop hand-made 18k gold ${label.toLowerCase()} from the Benaiah atelier in London. Solid gold, traceable stones and lifetime care.`
+      ? `Shop hand-made 18k gold ${label.toLowerCase()} from the Benaiah atelier in Lilongwe, Malawi. Solid gold, traceable stones and lifetime care.`
       : "Browse the full Benaiah collection: signet rings, pearl pendants, diamond bands, hoops and cuffs, all made by hand in 18k recycled gold.",
     path: category ? `/shop?category=${category}` : "/shop",
   });
@@ -48,14 +49,35 @@ async function ShopResults({
   params,
   signedIn,
   wishlistIds,
+  gemstones,
 }: {
-  params: { q?: string; category?: string; sort?: string; page: number; min?: number; max?: number };
+  params: {
+    q?: string;
+    category?: string;
+    gemstone?: string;
+    sort?: string;
+    page: number;
+    min?: number;
+    max?: number;
+  };
   signedIn: boolean;
   wishlistIds: string[];
+  gemstones: string[];
 }) {
   const result = await listPublishedProducts(params);
 
   if (result.items.length === 0) {
+    // Only claim a stone is unstocked when it really has no pieces; a stone we do
+    // stock can still come back empty through price, category or search.
+    const { gemstone } = params;
+    const stoneIsStocked = gemstone
+      ? gemstones.some((name) => name.toLowerCase() === gemstone.toLowerCase())
+      : false;
+
+    if (gemstone && !stoneIsStocked) {
+      return <StoneEmptyState stone={gemstone} stocked={gemstones} />;
+    }
+
     return (
       <EmptyState
         icon={<SearchX className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />}
@@ -80,6 +102,7 @@ async function ShopResults({
         searchParams={{
           q: params.q,
           category: params.category,
+          gemstone: params.gemstone,
           sort: params.sort,
           min: params.min ? String(params.min) : undefined,
           max: params.max ? String(params.max) : undefined,
@@ -101,6 +124,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
   const parsed = productQuerySchema.safeParse({
     q: normalized.q || undefined,
     category: normalized.category || undefined,
+    gemstone: normalized.gemstone || undefined,
     sort: normalized.sort || undefined,
     page: normalized.page || undefined,
     min: normalized.min || undefined,
@@ -109,11 +133,20 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
 
   const params = parsed.success
     ? parsed.data
-    : { page: 1 as const, q: undefined, category: undefined, sort: undefined, min: undefined, max: undefined };
+    : {
+        page: 1 as const,
+        q: undefined,
+        category: undefined,
+        gemstone: undefined,
+        sort: undefined,
+        min: undefined,
+        max: undefined,
+      };
 
-  const [user, totalResult] = await Promise.all([
+  const [user, totalResult, gemstones] = await Promise.all([
     getCurrentUser(),
     listPublishedProducts({ ...params, page: 1 }),
+    getGemstoneFacets(),
   ]);
   const wishlistIds = user ? await listWishlistIds(user.id) : [];
 
@@ -128,7 +161,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         </h1>
         <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
           {CATEGORIES.find((category) => category.value === activeCategory)?.blurb ??
-            "Solid 18k gold, traceable stones, and a lifetime of care. Each piece is finished in small batches in London."}
+            "Solid 18k gold, traceable stones, and a lifetime of care. Each piece is finished in small batches at our bench in Lilongwe."}
         </p>
       </header>
 
@@ -136,6 +169,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         <ProductFilters
           query={params.q}
           category={activeCategory}
+          gemstone={params.gemstone}
+          gemstones={gemstones}
           sort={params.sort}
           min={params.min !== undefined ? String(params.min) : undefined}
           max={params.max !== undefined ? String(params.max) : undefined}
@@ -149,6 +184,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
             params={{
               q: params.q,
               category: activeCategory,
+              gemstone: params.gemstone,
               sort: params.sort,
               page: params.page ?? 1,
               min: params.min,
@@ -156,6 +192,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
             }}
             signedIn={Boolean(user)}
             wishlistIds={wishlistIds}
+            gemstones={gemstones}
           />
         </Suspense>
       </div>

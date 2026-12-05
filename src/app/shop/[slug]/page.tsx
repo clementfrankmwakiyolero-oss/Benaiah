@@ -147,7 +147,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             {[
               { label: "Material", value: product.material },
               ...(product.gemstone ? [{ label: "Stone", value: product.gemstone }] : []),
-              { label: "Making", value: "Hand-finished in London" },
+              { label: "Making", value: "Hand-finished in Lilongwe" },
               { label: "Reference", value: product.slug },
             ].map((row) => (
               <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">

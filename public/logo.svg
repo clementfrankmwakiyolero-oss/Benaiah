@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 268" role="img" aria-label="Benaiah Jewelry Architects">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="11">
+    <path d="M92 20v40H72v44c0 18 12 30 30 30" stroke="#a4503c" />
+    <path d="M124 42v90c0 20-14 34-34 34H64" stroke="#10291b" />
+    <path d="M138 76h18c16 0 26 11 26 26s-10 26-26 26h-18" stroke="#a4503c" />
+  </g>
+  <rect x="152" y="140" width="11" height="11" fill="#a4503c" />
+  <text x="120" y="228" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#10291b">Benaiah</text>
+  <text x="120" y="254" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="3.2" fill="#10291b">JEWELRY ARCHITECTS</text>
+</svg>

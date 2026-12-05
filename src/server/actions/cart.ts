@@ -8,7 +8,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { assertSameOrigin, clientIp } from "@/lib/request";
 import { LIMITS, rateLimit } from "@/lib/rate-limit";
 import { cartAddSchema, cartUpdateSchema, checkoutSchema, fieldErrors } from "@/lib/validation";
-import { placeOrder } from "@/server/orders";
+import { cancelUnpaidOrder, placeOrder } from "@/server/orders";
+import { createCheckoutSession, stripeConfigured } from "@/server/payments";
 import type { ActionState } from "@/lib/form";
 
 export async function addToCartAction(productId: string, quantity = 1): Promise<{ ok: boolean; message: string; count: number }> {
@@ -107,8 +108,9 @@ export async function placeOrderAction(_prev: ActionState, formData: FormData): 
 
   const user = await getCurrentUser();
 
+  let order: Awaited<ReturnType<typeof placeOrder>>;
   try {
-    const order = await placeOrder(
+    order = await placeOrder(
       lines,
       {
         ...parsed.data,
@@ -119,17 +121,65 @@ export async function placeOrderAction(_prev: ActionState, formData: FormData): 
       },
       user?.id,
     );
-
-    await writeCart([]);
-    redirect(
-      `/order/${order.orderNumber}?email=${encodeURIComponent(order.customerEmail)}&placed=1`,
-    );
   } catch (error) {
-    if (error instanceof Error && "digest" in error) throw error; // preserve NEXT_REDIRECT
     return {
       status: "error",
       message:
         error instanceof Error ? error.message : "We could not place the order. Please try again.",
     };
   }
+
+  // Card payments are taken on Stripe's hosted page. The order is confirmed
+  // only when the signed webhook reports that payment succeeded. The bag is
+  // cleared only once the next step is known to work, so a Stripe outage never
+  // leaves the customer with an empty bag and no order to pay for.
+  if (stripeConfigured()) {
+    let paymentUrl: string | null = null;
+    try {
+      paymentUrl = await createCheckoutSession(order.id);
+    } catch (error) {
+      console.error("[checkout] could not create Stripe session", error);
+      await cancelUnpaidOrder(order.id).catch(() => undefined);
+      return {
+        status: "error",
+        message:
+          "We could not open the secure card payment page, so your bag has been kept. Please try again.",
+      };
+    }
+    if (paymentUrl) {
+      await writeCart([]);
+      redirect(paymentUrl);
+    }
+  }
+
+  await writeCart([]);
+  redirect(`/order/${order.orderNumber}?email=${encodeURIComponent(order.customerEmail)}&placed=1`);
+}
+
+/** Re-opens Stripe Checkout for an unpaid order after a cancellation or expiry. */
+export async function payOrderAction(formData: FormData) {
+  await assertSameOrigin();
+  const ip = await clientIp();
+  const limit = rateLimit(`pay:${ip}`, LIMITS.checkout);
+  if (!limit.success) redirect("/cart");
+
+  const orderId = String(formData.get("orderId") ?? "");
+  const orderNumber = String(formData.get("orderNumber") ?? "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order || order.orderNumber !== orderNumber || order.customerEmail.toLowerCase() !== email) {
+    throw new Error("Order not found");
+  }
+
+  const back = `/order/${order.orderNumber}?email=${encodeURIComponent(order.customerEmail)}`;
+  if (order.paidAt || order.status === "CANCELLED") redirect(back);
+
+  let paymentUrl: string | null = null;
+  try {
+    paymentUrl = await createCheckoutSession(order.id);
+  } catch (error) {
+    console.error("[checkout] could not re-open Stripe session", error);
+  }
+  redirect(paymentUrl ?? `${back}&payment=unavailable`);
 }

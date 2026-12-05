@@ -3,16 +3,20 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight, MessageCircle, Sparkles } from "lucide-react";
 import { Wordmark } from "@/components/site/wordmark";
 import { CATEGORIES } from "@/lib/constants";
+import { BUSINESS, WHATSAPP_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const primary = [
-  { href: "/shop", label: "Shop all" },
-  { href: "/atelier", label: "The atelier" },
-  { href: "/bespoke", label: "Bespoke" },
-  { href: "/pricing", label: "Commissions & pricing" },
+  { href: "/shop", label: "Collections" },
+  { href: "/services", label: "Services" },
+  { href: "/atelier", label: "About us" },
+  { href: "/gemstone-guide", label: "Gemstone guide" },
+  { href: "/ai-stylist", label: "AI jewellery stylist" },
+  { href: "/bespoke", label: "Bespoke commissions" },
+  { href: "/pricing", label: "Pricing & care" },
   { href: "/journal", label: "Journal" },
   { href: "/contact", label: "Contact" },
 ];
@@ -121,12 +125,16 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex items-center justify-between rounded-md px-2 py-3 font-display text-xl transition-colors hover:bg-ink/[0.04]",
+                          "flex items-center justify-between rounded-md px-2 py-2.5 font-display text-lg transition-colors hover:bg-ink/[0.04]",
                           active ? "text-ink" : "text-ink/90",
                         )}
                       >
                         {item.label}
-                        <ArrowRight className="h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden="true" />
+                        {item.href === "/ai-stylist" ? (
+                          <Sparkles className="h-4 w-4 text-gold" strokeWidth={1.5} aria-hidden="true" />
+                        ) : (
+                          <ArrowRight className="h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden="true" />
+                        )}
                       </Link>
                     </li>
                   );
@@ -173,9 +181,20 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
                   </Link>
                 </div>
               )}
+              {WHATSAPP_URL ? (
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-md border border-line px-4 py-3 text-sm text-ink"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" strokeWidth={1.7} aria-hidden="true" />
+                  Chat on WhatsApp
+                </a>
+              ) : null}
               <p className="mt-5 text-xs leading-relaxed text-muted">
-                14 Linen Lane, London
-                <br /> Mon–Fri, 10am–6pm
+                {BUSINESS.address.line1}, {BUSINESS.address.city}
+                <br /> {BUSINESS.hours[0]}
               </p>
             </div>
           </div>

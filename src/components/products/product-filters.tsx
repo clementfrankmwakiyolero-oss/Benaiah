@@ -9,20 +9,35 @@ import { cn } from "@/lib/utils";
 export function ProductFilters({
   query,
   category,
+  gemstone,
   sort,
   min,
   max,
   total,
+  gemstones = [],
 }: {
   query?: string;
   category?: string;
+  gemstone?: string;
   sort?: string;
   min?: string;
   max?: string;
   total: number;
+  gemstones?: string[];
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const hasFilters = Boolean(query || category || min || max || (sort && sort !== "featured"));
+  // Resolve the requested stone to the catalogue's own spelling so a differently
+  // cased URL selects the existing option instead of adding a duplicate.
+  const matchedStone = gemstone
+    ? gemstones.find((name) => name.toLowerCase() === gemstone.toLowerCase())
+    : undefined;
+  // A stone linked from the guide may not be in stock; keep it selectable so the
+  // filter reflects the address rather than silently showing "All stones".
+  const unknownStone = gemstone && !matchedStone ? gemstone : undefined;
+  const stoneParam = matchedStone ?? gemstone;
+  const hasFilters = Boolean(
+    query || category || gemstone || min || max || (sort && sort !== "featured"),
+  );
 
   return (
     <div className="space-y-5">
@@ -43,6 +58,7 @@ export function ProductFilters({
             const params = new URLSearchParams();
             if (item.value !== category) params.set("category", item.value);
             if (query) params.set("q", query);
+            if (stoneParam) params.set("gemstone", stoneParam);
             if (sort && sort !== "featured") params.set("sort", sort);
             if (min) params.set("min", min);
             if (max) params.set("max", max);
@@ -84,6 +100,29 @@ export function ProductFilters({
           </div>
 
           {category ? <input type="hidden" name="category" value={category} /> : null}
+
+          {gemstones.length > 0 ? (
+            <>
+              <label htmlFor="gemstone" className="sr-only">
+                Gemstone
+              </label>
+              <select
+                id="gemstone"
+                name="gemstone"
+                defaultValue={matchedStone ?? unknownStone ?? ""}
+                onChange={() => formRef.current?.requestSubmit()}
+                className="h-10 rounded-md border border-line bg-surface px-3 pr-8 text-sm text-ink focus:border-gold focus:outline-none"
+              >
+                <option value="">All stones</option>
+                {unknownStone ? <option value={unknownStone}>{unknownStone}</option> : null}
+                {gemstones.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : null}
 
           <div className="flex items-center gap-2">
             <label htmlFor="min-price" className="sr-only">

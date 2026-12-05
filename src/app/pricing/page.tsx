@@ -59,7 +59,7 @@ const tiers = [
       "Priority bench time",
       "8–10 weeks from approval",
     ],
-    cta: "Speak to Mara",
+    cta: "Speak to our team",
     href: "/contact",
     featured: false,
   },
@@ -163,7 +163,7 @@ export default function PricingPage() {
             </table>
           </div>
           <p className="mt-4 text-xs text-muted">
-            Prices exclude insured return shipping outside the UK. Pieces not made by Benaiah are
+            Prices exclude insured return shipping outside Malawi. Pieces not made by Benaiah are
             assessed before any work is quoted.
           </p>
         </div>

@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Gem, Hammer, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, Gem, Hammer, PenTool, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { getCategoryCounts, getFeaturedProducts } from "@/server/products";
 import { ProductGrid } from "@/components/products/product-card";
+import { HeroSlider } from "@/components/site/hero-slider";
 import { getCurrentUser } from "@/lib/auth";
 import { listWishlistIds } from "@/server/wishlist";
 import { SectionHeading } from "@/components/ui/surface";
+import { Reveal } from "@/components/ui/reveal";
 import { buttonClass } from "@/components/ui/button";
 import { journalPosts } from "@/content/journal";
 import { CATEGORIES } from "@/lib/constants";
@@ -15,7 +17,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Benaiah — Fine jewellery, quietly made",
   description:
-    "Hand-made 18k gold jewellery from a small London atelier. Signet rings, pearl pendants, diamond bands and bespoke commissions, made to be worn for decades.",
+    "Hand-made 18k gold jewellery from Benaiah Jewelry Architects in Lilongwe, Malawi. Signet rings, pearl pendants, diamond bands and bespoke commissions, made to be worn for decades.",
   path: "/",
 });
 
@@ -24,6 +26,37 @@ const promises = [
   { icon: Hammer, title: "Made by hand", copy: "Nine days at the bench." },
   { icon: Truck, title: "Insured delivery", copy: "Worldwide, complimentary." },
   { icon: ShieldCheck, title: "Lifetime care", copy: "Resizing and polishing, always." },
+];
+
+const services = [
+  {
+    icon: Gem,
+    title: "Jewellery consultancy",
+    copy: "Gemstone guidance, styling and help choosing a piece for a person or an occasion.",
+    href: "/services#gemstones",
+    cta: "Book a consultation",
+  },
+  {
+    icon: PenTool,
+    title: "Jewellery design",
+    copy: "Fine, traditional and modern pieces drawn around your story — or a stone you already own.",
+    href: "/bespoke",
+    cta: "Start a commission",
+  },
+  {
+    icon: Hammer,
+    title: "Jewellery creation",
+    copy: "Rings, earrings, necklaces, bracelets and pendants, made by hand at our Lilongwe bench.",
+    href: "/shop",
+    cta: "View the pieces",
+  },
+  {
+    icon: Sparkles,
+    title: "Training & literacy",
+    copy: "Practical bench training and gemstone literacy for the next generation of jewellers.",
+    href: "/services#training",
+    cta: "Explore the programme",
+  },
 ];
 
 const testimonials = [
@@ -64,84 +97,71 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-line">
-        <div className="container-page grid items-center gap-10 py-12 lg:grid-cols-[1.02fr_1fr] lg:gap-16 lg:py-20">
-          <div className="animate-fade-up">
-            <p className="eyebrow">London atelier · Est. 2011</p>
-            <h1 className="mt-5 text-[2.6rem] leading-[1.04] sm:text-[3.4rem] lg:text-[3.9rem]">
-              Jewellery for a lifetime,
-              <br className="hidden sm:block" /> not a season.
-            </h1>
-            <p className="mt-6 max-w-md text-[0.97rem] leading-[1.75] text-muted">
-              Solid 18k gold and responsibly sourced stones, shaped by hand on a bench in
-              Clerkenwell. Quiet pieces designed to be worn every day and passed on when the time
-              comes.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/shop" className={buttonClass("primary", "lg")}>
-                Explore the collection
-                <ArrowRight className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-              </Link>
-              <Link href="/bespoke" className={buttonClass("secondary", "lg")}>
-                Commission a piece
-              </Link>
-            </div>
-            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-6 text-xs text-muted">
-              <div>
-                <dt className="text-2xs uppercase tracking-label">Metal</dt>
-                <dd className="mt-1 text-[0.85rem] text-ink">Recycled 18k gold</dd>
-              </div>
-              <div>
-                <dt className="text-2xs uppercase tracking-label">Stones</dt>
-                <dd className="mt-1 text-[0.85rem] text-ink">Fully traceable</dd>
-              </div>
-              <div>
-                <dt className="text-2xs uppercase tracking-label">Making</dt>
-                <dd className="mt-1 text-[0.85rem] text-ink">Clerkenwell, London</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="relative animate-fade-up animate-delay-1">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-surface">
-              <Image
-                src="/images/hero.jpg"
-                alt="A fine gold chain necklace with a pearl pendant resting on ivory silk"
-                fill
-                priority
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-6 left-5 right-5 flex items-center justify-between gap-4 rounded-lg border border-line bg-surface/95 px-4 py-3 shadow-card backdrop-blur sm:left-8 sm:right-auto sm:w-72">
-              <div>
-                <p className="text-2xs uppercase tracking-label text-muted">The collection</p>
-                <p className="mt-0.5 text-[0.875rem] text-ink">Nocturne pearl pendant</p>
-              </div>
-              <Link
-                href="/shop"
-                aria-label="Shop the Nocturne collection"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-ink/40"
-              >
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroSlider
+        slides={[
+          {
+            image: "/images/hero.jpg",
+            alt: "A fine gold chain necklace with a pearl pendant resting on ivory silk",
+            eyebrow: "Lilongwe atelier · Benaiah Jewelry Architects",
+            title: "Jewellery for a lifetime, not a season.",
+            copy: "Solid 18k gold and responsibly sourced stones, shaped by hand on a bench at Gateway Mall. Quiet pieces designed to be worn every day and passed on when the time comes.",
+            href: "/shop",
+            cta: "Explore the collection",
+            secondaryHref: "/bespoke",
+            secondaryCta: "Commission a piece",
+          },
+          {
+            image: "/images/editorial.jpg",
+            alt: "A woman wearing fine gold jewellery in soft natural light",
+            eyebrow: "The collection",
+            title: "The Nocturne pearl, worn every day.",
+            copy: "One hand-selected freshwater pearl on a fine cable chain — the piece customers tell us they never take off.",
+            href: "/shop/nocturne-pearl-pendant",
+            cta: "See the pendant",
+            secondaryHref: "/shop",
+            secondaryCta: "All pieces",
+          },
+          {
+            image: "/images/atelier.jpg",
+            alt: "A jeweller working at a wooden bench with fine tools",
+            eyebrow: "The atelier",
+            title: "Three jewellers, one bench, and no rush.",
+            copy: "Everything we sell is made at a single bench in Lilongwe, with hand tools that mostly predate us.",
+            href: "/atelier",
+            cta: "Inside the atelier",
+            secondaryHref: "/contact",
+            secondaryCta: "Book a visit",
+          },
+        ]}
+        aside={[
+          {
+            image: "/images/products/nocturne-pearl-pendant.jpg",
+            alt: "The Nocturne pearl pendant on a fine gold chain",
+            label: "New arrivals",
+            caption: "Nocturne pearl pendant",
+            href: "/shop/nocturne-pearl-pendant",
+          },
+          {
+            image: "/images/products/aurelia-signet-ring.jpg",
+            alt: "The Aurelia signet ring in 18k gold with a cushion emerald",
+            label: "Signature",
+            caption: "Aurelia signet ring",
+            href: "/shop/aurelia-signet-ring",
+          },
+        ]}
+      />
 
       {/* Promises */}
       <section aria-label="Our promises" className="border-b border-line bg-surface">
         <div className="container-page grid grid-cols-2 gap-x-6 gap-y-6 py-8 lg:grid-cols-4">
-          {promises.map((promise) => (
-            <div key={promise.title} className="flex items-start gap-3">
+          {promises.map((promise, index) => (
+            <Reveal key={promise.title} delay={index * 70} className="flex items-start gap-3">
               <promise.icon className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.5} aria-hidden="true" />
               <div>
                 <p className="text-[0.8125rem] font-medium text-ink">{promise.title}</p>
                 <p className="mt-0.5 text-xs text-muted">{promise.copy}</p>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -214,10 +234,68 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Services */}
+      <section id="services" className="container-page scroll-mt-28 py-16 lg:py-20">
+        <SectionHeading
+          eyebrow="What we do"
+          title="Our professional services"
+          description="Craftsmanship, consultation and training — everything that happens around the pieces themselves."
+          action={
+            <Link href="/services" className="link-underline text-sm">
+              All services
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            </Link>
+          }
+        />
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service, index) => (
+            <Reveal
+              key={service.title}
+              delay={index * 70}
+              className="flex flex-col rounded-lg border border-line bg-surface p-5 hover:shadow-card"
+            >
+              <service.icon className="h-5 w-5 text-gold" strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="mt-3 text-lg">{service.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{service.copy}</p>
+              <Link
+                href={service.href}
+                className="link-underline mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-sm"
+              >
+                {service.cta}
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* AI stylist */}
+      <section className="border-y border-line bg-surface">
+        <div className="container-page flex flex-col items-start justify-between gap-6 py-10 sm:flex-row sm:items-center lg:py-12">
+          <div>
+            <p className="eyebrow inline-flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-gold" strokeWidth={1.7} aria-hidden="true" />
+              New · AI jewellery stylist
+            </p>
+            <h2 className="mt-3 text-[1.6rem] leading-snug sm:text-[2rem]">
+              Describe the moment. We will find the piece.
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+              Tell our stylist the occasion, budget and stone you have in mind. It suggests pieces
+              from the live collection, then hands you to a person at the bench.
+            </p>
+          </div>
+          <Link href="/ai-stylist" className={buttonClass("primary", "md")}>
+            Ask the stylist
+            <ArrowRight className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
       {/* Atelier */}
       <section className="container-page py-16 lg:py-24">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line">
+          <Reveal className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line">
             <Image
               src="/images/atelier.jpg"
               alt="A jeweller working at a wooden bench with fine tools"
@@ -225,16 +303,16 @@ export default async function HomePage() {
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="object-cover"
             />
-          </div>
-          <div>
+          </Reveal>
+          <Reveal delay={90}>
             <p className="eyebrow">The atelier</p>
             <h2 className="mt-4 text-[2rem] leading-[1.15] sm:text-[2.4rem]">
-              Three jewellers, one bench, and no rush.
+              A designer, a geologist, and a bench in Lilongwe.
             </h2>
             <p className="mt-5 text-[0.95rem] leading-[1.8] text-muted">
-              We make everything in a single room in Clerkenwell, using hand tools that mostly
-              predate us. There is no production line and no seasonal drop — just a queue of
-              pieces, each finished before the next is started.
+              We make everything at our bench in Gateway Mall, using hand tools that mostly predate
+              us. There is no production line and no seasonal drop — just a queue of pieces, each
+              finished before the next is started.
             </p>
             <p className="mt-4 text-[0.95rem] leading-[1.8] text-muted">
               If you visit, you will probably be handed a loupe and shown the difference between
@@ -243,9 +321,9 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6">
               {[
-                { value: "2011", label: "Established" },
-                { value: "3", label: "Jewellers" },
-                { value: "1,200+", label: "Pieces made" },
+                { value: "2", label: "Founders" },
+                { value: "4", label: "Collections" },
+                { value: "100%", label: "Hand-finished" },
               ].map((stat) => (
                 <div key={stat.label}>
                   <p className="font-display text-2xl text-ink">{stat.value}</p>
@@ -261,14 +339,14 @@ export default async function HomePage() {
                 Book a visit
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* Bespoke */}
       <section className="bg-ink text-paper">
         <div className="container-page grid items-center gap-10 py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-20">
-          <div className="relative order-2 aspect-[3/4] overflow-hidden rounded-xl border border-paper/10 lg:order-1 lg:aspect-[4/5]">
+          <Reveal className="relative order-2 aspect-[3/4] overflow-hidden rounded-xl border border-paper/10 lg:order-1 lg:aspect-[4/5]">
             <Image
               src="/images/editorial.jpg"
               alt="A woman wearing fine gold jewellery in soft natural light"
@@ -276,8 +354,8 @@ export default async function HomePage() {
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="object-cover"
             />
-          </div>
-          <div className="order-1 lg:order-2">
+          </Reveal>
+          <Reveal delay={90} className="order-1 lg:order-2">
             <p className="text-2xs uppercase tracking-label text-gold">Bespoke</p>
             <h2 className="mt-4 text-[2rem] leading-[1.15] text-paper sm:text-[2.5rem]">
               Bring the stone. We will make the rest.
@@ -310,7 +388,7 @@ export default async function HomePage() {
                 See commission pricing
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -322,9 +400,11 @@ export default async function HomePage() {
           align="center"
         />
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {testimonials.map((testimonial) => (
-            <figure
+          {testimonials.map((testimonial, index) => (
+            <Reveal
               key={testimonial.name}
+              as="figure"
+              delay={index * 90}
               className="flex h-full flex-col justify-between rounded-lg border border-line bg-surface p-6 shadow-card"
             >
               <blockquote className="text-[0.9375rem] leading-[1.7] text-ink">
@@ -334,7 +414,7 @@ export default async function HomePage() {
                 <p className="text-sm font-medium text-ink">{testimonial.name}</p>
                 <p className="mt-0.5 text-xs text-muted">{testimonial.detail}</p>
               </figcaption>
-            </figure>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -353,8 +433,8 @@ export default async function HomePage() {
             }
           />
           <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {journalPosts.slice(0, 3).map((post) => (
-              <article key={post.slug} className="group">
+            {journalPosts.slice(0, 3).map((post, index) => (
+              <Reveal key={post.slug} as="article" delay={index * 90} className="group">
                 <Link href={`/journal/${post.slug}`} className="block">
                   <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-line">
                     <Image
@@ -375,7 +455,7 @@ export default async function HomePage() {
                     </p>
                   </div>
                 </Link>
-              </article>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -383,13 +463,13 @@ export default async function HomePage() {
 
       {/* Visit */}
       <section className="container-page py-16 lg:py-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-line bg-surface px-6 py-9 shadow-card sm:flex-row sm:items-center lg:px-10">
+        <Reveal className="flex flex-col items-start justify-between gap-6 rounded-xl border border-line bg-surface px-6 py-9 shadow-card sm:flex-row sm:items-center lg:px-10">
           <div>
             <p className="eyebrow">Visit by appointment</p>
             <h2 className="mt-3 text-2xl">Come and see the work in person.</h2>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
-              Fourteen Linen Lane, Clerkenwell. Weekdays, ten until six. Bring anything you would
-              like us to look at — there is no charge for a conversation.
+              Area 47, Gateway Mall, Lilongwe. Monday to Saturday, nine until six. Bring anything
+              you would like us to look at — there is no charge for a conversation.
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -400,7 +480,7 @@ export default async function HomePage() {
               Care &amp; FAQ
             </Link>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

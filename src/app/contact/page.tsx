@@ -1,38 +1,48 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { CommissionForm } from "@/components/forms/commission-form";
 import { buildMetadata } from "@/lib/seo";
+import { BUSINESS, WHATSAPP_URL } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact the atelier",
   description:
-    "Book an appointment, ask about a piece or start a bespoke commission. Benaiah Atelier, 14 Linen Lane, Clerkenwell, London.",
+    "Book an appointment, ask about a piece or start a bespoke commission. Benaiah Jewelry Architects, Area 47, Gateway Mall, Lilongwe, Malawi.",
   path: "/contact",
 });
 
-const details = [
+type Detail = {
+  icon: LucideIcon;
+  label: string;
+  lines: string[];
+  href?: string;
+};
+
+const details: Detail[] = [
   {
     icon: MapPin,
     label: "Atelier",
-    lines: ["14 Linen Lane", "Clerkenwell, London EC2A 4RH"],
+    lines: [BUSINESS.address.line1, `${BUSINESS.address.city}, ${BUSINESS.address.country}`],
   },
   {
     icon: Clock,
     label: "Opening hours",
-    lines: ["Monday–Friday, 10am–6pm", "Saturdays by arrangement"],
+    lines: [...BUSINESS.hours],
   },
-  {
-    icon: Mail,
-    label: "E-mail",
-    lines: ["atelier@benaiah.example"],
-    href: "mailto:atelier@benaiah.example",
-  },
-  {
-    icon: Phone,
-    label: "Telephone",
-    lines: ["+44 20 7123 4567"],
-    href: "tel:+442071234567",
-  },
+  ...(BUSINESS.email
+    ? [{ icon: Mail, label: "E-mail", lines: [BUSINESS.email], href: `mailto:${BUSINESS.email}` }]
+    : []),
+  ...(BUSINESS.phone
+    ? [
+        {
+          icon: Phone,
+          label: "Telephone",
+          lines: [BUSINESS.phone.display],
+          href: `tel:${BUSINESS.phone.href}`,
+        },
+      ]
+    : []),
 ];
 
 export default function ContactPage() {
@@ -46,7 +56,8 @@ export default function ContactPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
             Appointments are unhurried and there is never a charge for a conversation. If you cannot
-            visit, we can show pieces by video and post a sizing set anywhere in the world.
+            visit the atelier at Gateway Mall, we can show pieces by video, send stone photographs
+            and post anywhere in Malawi and beyond.
           </p>
         </div>
       </section>
@@ -76,6 +87,23 @@ export default function ContactPage() {
             ))}
           </div>
 
+          {WHATSAPP_URL ? (
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 flex items-start gap-3 rounded-lg border border-line bg-surface px-5 py-4 transition-colors hover:border-ink/25"
+            >
+              <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#25D366]" strokeWidth={1.6} aria-hidden="true" />
+              <span>
+                <span className="block text-sm font-medium text-ink">Chat on WhatsApp</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted">
+                  Send a photograph, a stone question or a rough idea — we reply during atelier hours.
+                </span>
+              </span>
+            </a>
+          ) : null}
+
           <div className="mt-8 overflow-hidden rounded-lg border border-line bg-surface">
             <div className="relative h-56 bg-[radial-gradient(circle_at_30%_30%,rgb(var(--gold-soft)),transparent_60%)]">
               <div className="absolute inset-0 opacity-[0.18]" aria-hidden="true">
@@ -90,13 +118,14 @@ export default function ContactPage() {
               </div>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                 <span className="flex h-3 w-3 items-center justify-center rounded-full bg-gold ring-4 ring-gold/20" />
-                <p className="mt-3 font-display text-lg text-ink">Benaiah Atelier</p>
-                <p className="text-xs text-muted">Clerkenwell · five minutes from Farringdon</p>
+                <p className="mt-3 font-display text-lg text-ink">{BUSINESS.name}</p>
+                <p className="text-xs text-muted">Gateway Mall · Area 47, Lilongwe</p>
               </div>
             </div>
             <div className="border-t border-line px-5 py-4 text-xs leading-relaxed text-muted">
-              Nearest stations: Farringdon (6 min), Barbican (8 min). There is a step at the
-              entrance — please tell us if you need step-free access and we will meet you.
+              The atelier is inside Gateway Mall in Area 47. Appointments are recommended so that
+              Alexander or James can sit with you without interruption — call or message ahead and we
+              will confirm a time.
             </div>
           </div>
         </div>

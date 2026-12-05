@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
+import { BUSINESS } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Terms & conditions",
   description:
-    "Terms of sale for Benaiah Atelier: orders, pricing, delivery, returns, bespoke commissions, warranty and liability.",
+    "Terms of sale for Benaiah Jewelry Architects: orders, card payments, delivery, returns, bespoke commissions, warranty and liability.",
   path: "/legal/terms",
 });
 
@@ -13,28 +15,32 @@ export default function TermsPage() {
     <div className="container-page max-w-3xl py-12 lg:py-16">
       <p className="eyebrow">Legal</p>
       <h1 className="mt-4 text-[2.2rem] leading-[1.1]">Terms &amp; conditions</h1>
-      <p className="mt-3 text-xs text-muted">Last updated 1 November 2026 · Benaiah Atelier Ltd</p>
+      <p className="mt-3 text-xs text-muted">
+        Last updated 5 December 2026 · {BUSINESS.legalName}
+      </p>
 
       <div className="prose-editorial mt-10">
         <p>
-          These terms govern purchases from Benaiah Atelier Ltd (“Benaiah”, “we”, “us”), registered
-          in England and Wales (company no. 08765432), whose registered office is 14 Linen Lane,
-          London EC2A 4RH. By placing an order you accept these terms.
+          These terms govern purchases from {BUSINESS.legalName} (“Benaiah”, “we”, “us”), a business
+          registered with the Malawi Business Registrar, whose atelier is at {BUSINESS.address.full}.
+          By placing an order you accept these terms.
         </p>
 
         <h2>1. Orders and acceptance</h2>
         <p>
-          An order is an offer to buy. A contract forms when we send an order confirmation e-mail.
-          We may decline an order where a piece is no longer available, where a pricing error is
-          evident, or where we suspect fraud. If we decline, any payment is refunded in full.
+          An order is an offer to buy. A contract forms when we send an order confirmation e-mail and,
+          where payment is taken online, when that payment succeeds. We may decline an order where a
+          piece is no longer available, where a pricing error is evident, or where we suspect fraud.
+          If we decline, any payment is refunded in full.
         </p>
 
         <h2>2. Prices and payment</h2>
         <p>
-          Prices are shown in US dollars and include UK VAT where applicable. For deliveries outside
-          the UK, import duties and local taxes are the responsibility of the recipient. Payment is
-          taken at the time of order, except for bespoke commissions, which require a 50% deposit
-          with the balance due before dispatch.
+          Prices are shown in US dollars and include applicable taxes where required. For deliveries
+          outside Malawi, import duties and local taxes are the responsibility of the recipient.
+          Card payments are processed by Stripe on its hosted checkout page; Benaiah never receives
+          or stores your card details. Bespoke commissions require a 50% deposit with the balance due
+          before dispatch.
         </p>
 
         <h2>3. Making and delivery</h2>
@@ -48,10 +54,10 @@ export default function TermsPage() {
         <h2>4. Returns</h2>
         <p>
           Unworn, non-personalised pieces may be returned within 30 days of delivery for a full
-          refund, in their original packaging and with all documentation. Engraved and bespoke
-          pieces are made specifically for you and cannot be returned, though we will always correct
-          a fault or adjust sizing free of charge. This does not affect your statutory rights,
-          including your right to cancel a distance sale within 14 days of delivery where applicable.
+          refund, in their original packaging and with all documentation. Engraved and bespoke pieces
+          are made specifically for you and cannot be returned, though we will always correct a fault
+          or adjust sizing free of charge. This does not affect any statutory rights that apply to
+          your purchase.
         </p>
 
         <h2>5. Bespoke commissions</h2>
@@ -72,7 +78,7 @@ export default function TermsPage() {
 
         <h2>7. Intellectual property</h2>
         <p>
-          Designs, photography and text on this site belong to Benaiah Atelier Ltd. Bespoke designs
+          Designs, photography and text on this site belong to {BUSINESS.legalName}. Bespoke designs
           remain our intellectual property; we will not reproduce a commission for another customer
           without your written permission.
         </p>
@@ -86,15 +92,24 @@ export default function TermsPage() {
 
         <h2>9. Governing law</h2>
         <p>
-          These terms are governed by the laws of England and Wales, and the courts of England and
-          Wales have exclusive jurisdiction. Consumers in Scotland and Northern Ireland retain the
-          protections of their local law.
+          These terms are governed by the laws of Malawi, and the courts of Malawi have exclusive
+          jurisdiction, without prejudice to any consumer protection you are entitled to in your
+          country of residence.
         </p>
 
         <h2>10. Contact</h2>
         <p>
-          Questions about these terms: atelier@benaiah.example, or write to 14 Linen Lane, London
-          EC2A 4RH.
+          Questions about these terms:{" "}
+          {BUSINESS.email ? (
+            <a href={`mailto:${BUSINESS.email}`} className="text-ink underline decoration-line underline-offset-4">
+              {BUSINESS.email}
+            </a>
+          ) : (
+            <Link href="/contact" className="text-ink underline decoration-line underline-offset-4">
+              our contact page
+            </Link>
+          )}
+          , or write to {BUSINESS.address.full}.
         </p>
       </div>
     </div>

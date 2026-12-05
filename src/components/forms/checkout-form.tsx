@@ -9,8 +9,10 @@ import { FormMessage } from "@/components/ui/form-message";
 
 export function CheckoutForm({
   defaults,
+  cardPaymentsEnabled,
 }: {
   defaults: { name: string; email: string };
+  cardPaymentsEnabled: boolean;
 }) {
   const [state, action] = useActionState(placeOrderAction, initialActionState);
   const errors = state.errors ?? {};
@@ -79,7 +81,7 @@ export function CheckoutForm({
           id="country"
           name="country"
           autoComplete="country-name"
-          defaultValue="United Kingdom"
+          defaultValue="Malawi"
           aria-invalid={Boolean(errors.country)}
           required
         />
@@ -96,13 +98,18 @@ export function CheckoutForm({
 
       {state.status === "error" ? <FormMessage state={state} /> : null}
 
-      <SubmitButton pendingLabel="Placing order…" size="lg" className="w-full">
-        Place order
+      <SubmitButton
+        pendingLabel={cardPaymentsEnabled ? "Opening secure payment…" : "Placing order…"}
+        size="lg"
+        className="w-full"
+      >
+        {cardPaymentsEnabled ? "Continue to secure payment" : "Place order"}
       </SubmitButton>
 
       <p className="text-center text-2xs leading-relaxed text-muted">
-        You will receive an order number immediately. A secure payment link follows by e-mail within
-        one working day — no card details are entered on this site.
+        {cardPaymentsEnabled
+          ? "You will be taken to Stripe to pay by card. Your order is confirmed as soon as payment succeeds."
+          : "No payment is taken online. The atelier will confirm availability and send an invoice."}
       </p>
     </form>
   );

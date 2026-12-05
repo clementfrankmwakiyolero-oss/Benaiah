@@ -67,4 +67,5 @@ export const LIMITS = {
   newsletter: { limit: 5, windowMs: 60 * 60_000 },
   checkout: { limit: 12, windowMs: 10 * 60_000 },
   upload: { limit: 20, windowMs: 60 * 60_000 },
+  ai: { limit: 20, windowMs: 60 * 60_000 },
 } as const;

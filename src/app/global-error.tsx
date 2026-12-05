@@ -1,5 +1,7 @@
 "use client";
 
+import { BUSINESS } from "@/lib/site";
+
 export default function GlobalError({
   error,
   reset,
@@ -28,8 +30,8 @@ export default function GlobalError({
             The atelier is momentarily closed
           </h1>
           <p style={{ marginTop: "0.75rem", maxWidth: 420, fontSize: 14, lineHeight: 1.6, color: "#787065" }}>
-            Something unexpected broke the page. Please try again — if it persists, write to
-            atelier@benaiah.example.
+            Something unexpected broke the page. Please try again
+            {BUSINESS.email ? ` — if it persists, write to ${BUSINESS.email}.` : "."}
           </p>
           <button
             onClick={reset}

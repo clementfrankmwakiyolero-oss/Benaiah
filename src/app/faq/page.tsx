@@ -3,6 +3,7 @@ import Link from "next/link";
 import { faqs } from "@/content/faq";
 import { faqJsonLd, buildMetadata } from "@/lib/seo";
 import { buttonClass } from "@/components/ui/button";
+import { BUSINESS } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Care & frequently asked questions",
@@ -23,10 +24,22 @@ export default function FaqPage() {
             Questions, answered plainly.
           </h1>
           <p className="mt-5 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
-            If something is not here, write to{" "}
-            <a href="mailto:atelier@benaiah.example" className="text-ink underline decoration-line underline-offset-4">
-              atelier@benaiah.example
-            </a>{" "}
+            If something is not here,{" "}
+            {BUSINESS.email ? (
+              <>
+                write to{" "}
+                <a
+                  href={`mailto:${BUSINESS.email}`}
+                  className="text-ink underline decoration-line underline-offset-4"
+                >
+                  {BUSINESS.email}
+                </a>
+              </>
+            ) : (
+              <Link href="/contact" className="text-ink underline decoration-line underline-offset-4">
+                contact the atelier
+              </Link>
+            )}{" "}
             — a person reads it, usually the same day.
           </p>
         </div>

@@ -158,6 +158,7 @@ export const productQuerySchema = z.object({
   category: z
     .enum(CATEGORIES.map((category) => category.value) as [string, ...string[]])
     .optional(),
+  gemstone: z.string().trim().max(40).optional(),
   sort: z.enum(SORT_OPTIONS.map((option) => option.value) as [string, ...string[]]).optional(),
   page: z.coerce.number().int().min(1).max(500).optional().default(1),
   min: z.coerce.number().int().min(0).optional(),

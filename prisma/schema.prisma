@@ -156,6 +156,8 @@ model Order {
   postalCode     String?
   country        String
   notes          String?
+  stripeSessionId String?    @unique
+  paidAt         DateTime?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 

@@ -191,6 +191,80 @@ export async function placeOrder(lines: CartLine[], details: CheckoutDetails, us
   return order;
 }
 
+/** Marks an order paid exactly once. Called only from the verified Stripe webhook. */
+export async function markOrderPaid(orderId: string, stripeSessionId?: string) {
+  if (!orderId) return null;
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  if (!order) return null;
+  if (order.paidAt) return order;
+
+  const paid = await prisma.order.update({
+    where: { id: order.id },
+    data: {
+      paidAt: new Date(),
+      ...(stripeSessionId ? { stripeSessionId } : {}),
+      ...(order.status === "PENDING" ? { status: "CONFIRMED" } : {}),
+    },
+    include: { items: true },
+  });
+
+  await Promise.all([
+    recordAudit({
+      actorId: null,
+      actorEmail: order.customerEmail,
+      action: "order.paid",
+      entityType: "Order",
+      entityId: order.id,
+      metadata: { orderNumber: order.orderNumber, totalCents: order.totalCents },
+    }),
+    notifyAdmins({
+      type: "ORDER",
+      title: `Payment received for ${order.orderNumber}`,
+      body: `${formatPrice(order.totalCents, order.currency)} paid by card.`,
+      href: `/admin/orders/${order.id}`,
+    }),
+  ]);
+
+  if (order.userId) {
+    await notifyUser({
+      userId: order.userId,
+      type: "ORDER",
+      title: `Payment received for ${order.orderNumber}`,
+      body: "Thank you — your piece is now with the atelier. We will keep you updated at every stage.",
+      href: `/account/orders/${order.orderNumber}`,
+    });
+  }
+
+  return paid;
+}
+
+/** Cancels an expired, unpaid checkout and returns its stock to inventory. */
+export async function cancelUnpaidOrder(orderId: string) {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  if (!order || order.paidAt || order.status !== "PENDING") return null;
+
+  const cancelled = await prisma.$transaction(async (tx) => {
+    for (const item of order.items) {
+      if (item.productId) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+    }
+    return tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } });
+  });
+
+  await notifyAdmins({
+    type: "ORDER",
+    title: `Checkout expired for ${order.orderNumber}`,
+    body: "The customer did not complete payment. Stock has been returned to inventory.",
+    href: `/admin/orders/${order.id}`,
+  });
+
+  return cancelled;
+}
+
 export async function listUserOrders(userId: string, page = 1, pageSize = 6) {
   const [items, total] = await Promise.all([
     prisma.order.findMany({

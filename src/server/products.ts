@@ -34,6 +34,9 @@ export const productCardSelect = {
 type ListParams = {
   q?: string;
   category?: string;
+  gemstone?: string;
+  /** Any of several catalogue spellings for one stone, e.g. Pearl and Freshwater pearl. */
+  gemstones?: string[];
   sort?: string;
   page?: number;
   min?: number;
@@ -61,9 +64,27 @@ export async function listPublishedProducts(params: ListParams) {
   const page = Math.max(1, params.page ?? 1);
   const q = params.q?.trim();
 
+  const stoneOr: Prisma.ProductWhereInput[] = (params.gemstones ?? []).map((name) => ({
+    gemstone: { equals: name, mode: "insensitive" },
+  }));
+
+  const searchOr: Prisma.ProductWhereInput[] = q
+    ? [
+        { name: { contains: q, mode: "insensitive" } },
+        { summary: { contains: q, mode: "insensitive" } },
+        { material: { contains: q, mode: "insensitive" } },
+        { gemstone: { contains: q, mode: "insensitive" } },
+      ]
+    : [];
+
+  const or = [...stoneOr, ...searchOr];
+
   const where: Prisma.ProductWhereInput = {
     status: "PUBLISHED",
     ...(params.category ? { category: params.category as Product["category"] } : {}),
+    ...(params.gemstone
+      ? { gemstone: { equals: params.gemstone, mode: "insensitive" } }
+      : {}),
     ...(params.min !== undefined || params.max !== undefined
       ? {
           priceCents: {
@@ -72,16 +93,7 @@ export async function listPublishedProducts(params: ListParams) {
           },
         }
       : {}),
-    ...(q
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { summary: { contains: q, mode: "insensitive" } },
-            { material: { contains: q, mode: "insensitive" } },
-            { gemstone: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : {}),
+    ...(or.length > 0 ? { OR: or } : {}),
   };
 
   const [items, total] = await Promise.all([
@@ -123,6 +135,18 @@ export async function getCategoryCounts() {
     string,
     number
   >;
+}
+
+/** Stones that actually appear in the published collection, for the shop filter. */
+export async function getGemstoneFacets() {
+  const grouped = await prisma.product.groupBy({
+    by: ["gemstone"],
+    where: { status: "PUBLISHED", gemstone: { not: null } },
+  });
+
+  return grouped
+    .flatMap((row) => (row.gemstone ? [row.gemstone] : []))
+    .sort((a, b) => a.localeCompare(b));
 }
 
 export async function getProductBySlug(slug: string) {
