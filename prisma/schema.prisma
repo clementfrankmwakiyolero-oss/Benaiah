@@ -1,0 +1,270 @@
+// Benaiah — database schema
+// PostgreSQL + Prisma. Run `npx prisma migrate dev` after changes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Category {
+  RINGS
+  NECKLACES
+  EARRINGS
+  BRACELETS
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  IN_ATELIER
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum CommissionStatus {
+  NEW
+  IN_REVIEW
+  QUOTED
+  CLOSED
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum NotificationType {
+  ORDER
+  COMMISSION
+  ACCOUNT
+  SYSTEM
+}
+
+model User {
+  id              String       @id @default(cuid())
+  email           String       @unique
+  name            String
+  passwordHash    String
+  role            Role         @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  imageUrl        String?
+  marketingOptIn  Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  sessions       Session[]
+  tokens         AuthToken[]
+  orders         Order[]
+  wishlist       WishlistItem[]
+  notifications  Notification[]
+  commissions    Commission[]
+  auditLogs      AuditLog[]     @relation("AuditActor")
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Session {
+  id        String   @id // sha256 hash of the session token
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+  ipAddress String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuthToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  type      TokenType
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  name        String
+  summary     String
+  description String
+  details     String[]
+  priceCents  Int
+  currency    String        @default("USD")
+  category    Category
+  material    String
+  gemstone    String?
+  stock       Int           @default(0)
+  images      String[]
+  featured    Boolean       @default(false)
+  status      ProductStatus @default(DRAFT)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  orderItems OrderItem[]
+  wishlisted WishlistItem[]
+
+  @@index([status, category])
+  @@index([status, featured])
+  @@index([status, createdAt])
+  @@index([priceCents])
+  @@index([name])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  userId         String?
+  status         OrderStatus @default(PENDING)
+  subtotalCents  Int
+  shippingCents  Int         @default(0)
+  totalCents     Int
+  currency       String      @default("USD")
+  customerName   String
+  customerEmail  String
+  phone          String?
+  addressLine1   String
+  addressLine2   String?
+  city           String
+  postalCode     String?
+  country        String
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([customerEmail])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  productId      String?
+  name           String
+  slug           String
+  unitPriceCents Int
+  quantity       Int
+  imageUrl       String?
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType @default(SYSTEM)
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model Commission {
+  id          String           @id @default(cuid())
+  userId      String?
+  name        String
+  email       String
+  phone       String?
+  budgetRange String
+  message     String
+  status      CommissionStatus @default(NEW)
+  internalNote String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("footer")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Upload {
+  id        String   @id @default(cuid())
+  filename  String
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([entityType, entityId])
+}

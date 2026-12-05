@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: benaiah-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: benaiah
+    ports:
+      - "5432:5432"
+    volumes:
+      - benaiah_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d benaiah"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  benaiah_pgdata:

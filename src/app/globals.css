@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --paper: 250 247 242;
+    --surface: 255 253 249;
+    --ink: 26 24 21;
+    --muted: 120 112 101;
+    --line: 231 223 211;
+    --gold: 163 125 72;
+    --gold-soft: 241 232 217;
+    --success: 58 122 92;
+    --danger: 170 74 60;
+
+    --radius: 0.5rem;
+    --header-height: 4.5rem;
+  }
+
+  .dark {
+    --paper: 18 17 16;
+    --surface: 26 25 23;
+    --ink: 244 240 233;
+    --muted: 158 150 139;
+    --line: 49 46 42;
+    --gold: 203 170 118;
+    --gold-soft: 47 41 32;
+    --success: 111 170 135;
+    --danger: 214 118 104;
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    color-scheme: light;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-feature-settings: "kern", "liga", "calt";
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: rgb(var(--gold) / 0.22);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--gold));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-normal text-ink;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  hr {
+    @apply border-line;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  /* Respect the user's motion preference everywhere. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[82rem] px-5 sm:px-7 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply text-2xs font-medium uppercase tracking-label text-muted;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-line;
+  }
+
+  .link-underline {
+    @apply relative inline-flex items-center gap-1.5 text-ink transition-colors duration-200;
+  }
+
+  .link-underline::after {
+    content: "";
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300 ease-smooth;
+  }
+
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    @apply scale-x-100;
+  }
+
+  .prose-editorial {
+    @apply text-[0.98rem] leading-[1.75] text-muted;
+  }
+
+  .prose-editorial h2 {
+    @apply mb-3 mt-10 text-2xl text-ink;
+  }
+
+  .prose-editorial h3 {
+    @apply mb-2 mt-8 text-lg text-ink;
+  }
+
+  .prose-editorial p {
+    @apply mb-4;
+  }
+
+  .prose-editorial ul {
+    @apply mb-4 space-y-2 pl-5;
+  }
+
+  .prose-editorial li {
+    @apply list-disc;
+  }
+
+  .prose-editorial a {
+    @apply text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-gold;
+  }
+
+  .surface-card {
+    @apply rounded-lg border border-line bg-surface shadow-card;
+  }
+
+  .table-base {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .table-base thead th {
+    @apply border-b border-line pb-3 pr-4 text-2xs font-medium uppercase tracking-label text-muted last:pr-0;
+  }
+
+  .table-base tbody td {
+    @apply border-b border-line py-3.5 pr-4 align-middle last:pr-0;
+  }
+
+  .table-base tbody tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden bg-line/50;
+  }
+
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-surface/60 to-transparent;
+    animation: shimmer 1.6s infinite;
+  }
+
+  .animate-delay-1 {
+    animation-delay: 80ms;
+  }
+  .animate-delay-2 {
+    animation-delay: 160ms;
+  }
+  .animate-delay-3 {
+    animation-delay: 240ms;
+  }
+}
