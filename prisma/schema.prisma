@@ -1,6 +1,9 @@
+<<<<<<< HEAD
 // Benaiah — database schema
 // PostgreSQL + Prisma. Run `npx prisma migrate dev` after changes.
 
+=======
+>>>>>>> 269a5ad (Update Benaiah website)
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,11 +13,67 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+<<<<<<< HEAD
+=======
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("sessions")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime? @map("email_verified")
+  image         String?
+  password      String?
+  role          Role      @default(CUSTOMER)
+  accounts      Account[]
+  sessions      Session[]
+  inquiries     Inquiry[]
+  bookings      Booking[]
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+>>>>>>> 269a5ad (Update Benaiah website)
 enum Role {
   CUSTOMER
   ADMIN
 }
 
+<<<<<<< HEAD
 enum ProductStatus {
   DRAFT
   PUBLISHED
@@ -269,4 +328,117 @@ model AuditLog {
   @@index([createdAt])
   @@index([actorId])
   @@index([entityType, entityId])
+=======
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  image       String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  @@map("categories")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  oldPrice    Decimal? @db.Decimal(10, 2) @map("old_price")
+  image       String
+  images      String[]
+  categoryId  String   @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id])
+  badge       String?
+  featured    Boolean  @default(false)
+  stock       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([categoryId])
+  @@index([price])
+  @@map("products")
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  icon        String?
+  features    String[]
+  price       Decimal? @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("services")
+}
+
+model Course {
+  id          String    @id @default(cuid())
+  title       String
+  description String    @db.Text
+  duration    String
+  price       Decimal   @db.Decimal(10, 2)
+  maxStudents Int       @default(10) @map("max_students")
+  startDate   DateTime? @map("start_date")
+  image       String?
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  @@map("courses")
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  courseId  String   @map("course_id")
+  course    Course   @relation(fields: [courseId], references: [id])
+  status    BookingStatus @default(PENDING)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  status    InquiryStatus @default(NEW)
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([email])
+  @@map("inquiries")
+}
+
+enum InquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  location  String
+  content   String   @db.Text
+  rating    Int      @default(5)
+  image     String?
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@map("testimonials")
+>>>>>>> 269a5ad (Update Benaiah website)
 }

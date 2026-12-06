@@ -1,11 +1,17 @@
 {
   "compilerOptions": {
+<<<<<<< HEAD
     "target": "ES2022",
+=======
+>>>>>>> 269a5ad (Update Benaiah website)
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
+<<<<<<< HEAD
     "noUncheckedIndexedAccess": true,
+=======
+>>>>>>> 269a5ad (Update Benaiah website)
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
@@ -15,6 +21,7 @@
     "jsx": "preserve",
     "incremental": true,
     "plugins": [{ "name": "next" }],
+<<<<<<< HEAD
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -22,3 +29,10 @@
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": ["node_modules"]
 }
+=======
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+>>>>>>> 269a5ad (Update Benaiah website)
